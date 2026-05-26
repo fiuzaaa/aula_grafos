@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Buscas em Grafos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace" aria-label="Demonstração de busca em grafos">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Visualizador interativo</p>
+            <h1>Buscas em Grafos</h1>
+          </div>
+          <div class="status-pill" id="statusText">Pronto para executar</div>
+        </header>
+
+        <section class="graph-stage">
+          <svg id="graphSvg" role="img" aria-label="Grafo gerado aleatoriamente"></svg>
+          <section class="code-panel floating-code" aria-label="Código em execução">
+            <h2>Código em execução</h2>
+            <pre id="codeBlock" aria-label="Código do algoritmo"></pre>
+          </section>
+          <aside class="dijkstra-table" id="dijkstraTable" aria-label="Tabela de relaxamentos do Dijkstra">
+            <div class="table-head">
+              <strong>Dijkstra</strong>
+              <span>dist / pred / status</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nó</th>
+                  <th>Dist</th>
+                  <th>Pred</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dijkstraTableBody"></tbody>
+            </table>
+          </aside>
+          <div class="legend">
+            <span><i class="dot start"></i>origem</span>
+            <span><i class="dot target"></i>destino</span>
+            <span><i class="dot seen"></i>visitado</span>
+            <span><i class="dot path"></i>caminho</span>
+          </div>
+        </section>
+
+        <section class="timeline" aria-label="Passos da execução">
+          <div class="progress-track">
+            <div id="progressBar"></div>
+          </div>
+          <div class="step-readout">
+            <strong id="stepTitle">Nenhuma execução iniciada</strong>
+            <span id="stepDetail">Escolha um algoritmo e pressione executar.</span>
+          </div>
+          <div class="step-extra" aria-label="Estado interno do algoritmo">
+            <div>
+              <span>Nó atual</span>
+              <strong id="currentNodeText">-</strong>
+            </div>
+            <div>
+              <span>Ação</span>
+              <strong id="actionText">Aguardando execução</strong>
+            </div>
+            <div>
+              <span>Estrutura</span>
+              <strong id="frontierText">-</strong>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="control-panel" aria-label="Controles e código">
+        <section class="panel-section learning-panel">
+          <h2>Aprendizado</h2>
+          <div class="lesson-block">
+            <span>Ideia principal</span>
+            <p id="algorithmGoal">DFS aprofunda um caminho antes de voltar.</p>
+          </div>
+          <div class="lesson-block">
+            <span>Regra da estrutura</span>
+            <p id="algorithmRule">Pilha: o último nó que entra é o primeiro que sai.</p>
+          </div>
+          <div class="lesson-block highlight">
+            <span>Observe agora</span>
+            <p id="stepHint">Execute ou avance um passo para acompanhar a decisão do algoritmo.</p>
+          </div>
+        </section>
+
+        <section class="panel-section controls">
+          <h2>Controle</h2>
+          <label>
+            Tema
+            <select id="themeSelect">
+              <option value="dark">Escuro</option>
+              <option value="light">Claro</option>
+            </select>
+          </label>
+
+          <label>
+            Algoritmo
+            <select id="algorithmSelect">
+              <option value="dfs">DFS</option>
+              <option value="bfs">BFS</option>
+              <option value="dijkstra">Dijkstra</option>
+            </select>
+          </label>
+
+          <label>
+            Grafo de amostra
+            <select id="sampleSelect">
+              <option value="random">Aleatório</option>
+              <option value="layers">Camadas para BFS</option>
+              <option value="deep_branch">Ramo profundo para DFS</option>
+              <option value="weighted">Pesos para Dijkstra</option>
+              <option value="shortcut">Atalho enganoso</option>
+              <option value="square_grid">Grade quadrada 4x4</option>
+              <option value="triangular_mesh">Malha triangular</option>
+              <option value="extended_weighted_grid">Grade ponderada extensa</option>
+              <option value="ladder">Grafo escada</option>
+            </select>
+          </label>
+
+          <div class="field-grid">
+            <label>
+              Nós
+              <input id="nodeCount" type="number" min="6" max="18" value="10" />
+            </label>
+            <label>
+              Densidade
+              <input id="density" type="range" min="20" max="75" value="36" />
+            </label>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              Origem
+              <select id="startNode"></select>
+            </label>
+            <label>
+              Destino
+              <select id="targetNode"></select>
+            </label>
+          </div>
+
+          <label>
+            Velocidade
+            <input id="speed" type="range" min="120" max="1200" value="560" />
+          </label>
+
+          <div class="button-row">
+            <button id="runBtn" class="primary" type="button">Executar</button>
+            <button id="pauseBtn" type="button">Pausar</button>
+            <button id="stepBtn" type="button">Passo</button>
+          </div>
+          <button id="randomBtn" class="wide" type="button">Gerar grafo aleatório</button>
+        </section>
+
+        <section class="panel-section metrics">
+          <h2>Resultado</h2>
+          <div class="metric-grid">
+            <div>
+              <span>Visitados</span>
+              <strong id="visitedCount">0</strong>
+            </div>
+            <div>
+              <span>Custo</span>
+              <strong id="costValue">-</strong>
+            </div>
+            <div>
+              <span>Passos</span>
+              <strong id="stepCount">0</strong>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
